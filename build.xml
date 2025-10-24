@@ -1,0 +1,96 @@
+<project name="SimpleIvyProject"
+         default="run"
+         xmlns:ivy="antlib:org.apache.ivy.ant">
+
+    <property name="src.dir" value="src" />
+    <property name="build.dir" value="build" />
+    <property name="dist.dir" value="dist" />
+    <property name="lib.dir" value="lib" />
+    <property name="dist.lib.dir" value="${dist.dir}/lib" />
+    <property name="main.class" value="com.uglyeagle.HelloIvy" />
+
+    <path id="project.classpath">
+        <pathelement path="${build.dir}" />
+        <fileset dir="${lib.dir}" includes="**/*.jar" />
+    </path>
+
+    <target name="clean" description="Clean up build, lib, and dist directories">
+        <echo>Cleaning up...</echo>
+        <delete dir="${build.dir}" />
+        <delete dir="${lib.dir}" />
+        <delete dir="${dist.dir}" />
+    </target> <!-- default one;not necessary to define -->
+
+    <target name="resolve" description="Retrieve dependencies with Ivy">
+        <echo>Retrieving dependencies with Ivy...</echo>
+        <ivy:retrieve pattern="${lib.dir}/[artifact].[ext]" type="jar" />
+    </target>
+
+    <target name="compile" depends="resolve" description="Compile the source code">
+        <echo>Compiling source code...</echo>
+        <mkdir dir="${build.dir}" />
+        <javac srcdir="${src.dir}" destdir="${build.dir}" classpathref="project.classpath"
+            includeantruntime="false"
+            source="21" target="21" />
+    </target>
+
+    <target name="run" depends="compile" description="Run the application">
+        <echo>Running application...</echo>
+        <java classname="${main.class}" classpathref="project.classpath" />
+    </target>
+
+    <target name="package" depends="compile"
+        description="Package the application for distribution (thin jar)">
+        <echo>Packaging application to ${dist.dir}...</echo>
+
+        <mkdir dir="${dist.dir}" />
+        <mkdir dir="${dist.lib.dir}" />
+
+        <copy todir="${dist.lib.dir}">
+            <fileset dir="${lib.dir}" includes="*.jar" />
+        </copy>
+
+        <pathconvert property="manifest.classpath" pathsep=" ">
+            <map from="${dist.lib.dir}" to="lib" />
+            <fileset dir="${dist.lib.dir}" includes="*.jar" />
+        </pathconvert>
+
+        <jar destfile="${dist.dir}/HelloIvy.jar" basedir="${build.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}" />
+                <attribute name="Class-Path" value="${manifest.classpath}" />
+            </manifest>
+        </jar>
+
+        <echo>
+            --------------------------------------------------
+            Created runnable JAR at: ${dist.dir}/HelloIvy.jar
+
+            To run it, 'cd' into the '${dist.dir}' directory and run:
+            java -jar HelloIvy.jar
+            --------------------------------------------------
+        </echo>
+    </target>
+
+    <target name="jar" depends="compile"
+        description="Package as a single, standalone fat JAR">
+        <echo>Packaging application as a standalone fat JAR...</echo>
+        <mkdir dir="${dist.dir}" />
+        <jar destfile="${dist.dir}/HelloIvy-fat.jar" basedir="${build.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="${main.class}" />
+            </manifest>
+            <zipgroupfileset dir="${lib.dir}" includes="*.jar" />
+            <fileset dir="${build.dir}" />
+        </jar>
+        <echo>
+            --------------------------------------------------
+            Created fat JAR at: ${dist.dir}/HelloIvy-FAT.jar
+
+            To run it, you only need this single file:
+            java -jar ${dist.dir}/HelloIvy-FAT.jar
+            --------------------------------------------------
+        </echo>
+    </target>
+
+</project>

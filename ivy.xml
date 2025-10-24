@@ -1,0 +1,9 @@
+<ivy-module version="2.0">
+    
+    <info organisation="com.uglyeagle" module="simple-ivy-project"/>
+
+    <dependencies>
+        <dependency org="org.apache.commons" name="commons-lang3" rev="3.12.0"/>
+    </dependencies>
+
+</ivy-module>
